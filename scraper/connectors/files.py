@@ -3,6 +3,7 @@
 Only URLs listed in sources.json are fetched. Each entry must declare a license, and
 the connector refuses entries without one. Files are saved under output/files/<source id>/
 and a JSONL manifest records URL, license, size and SHA-256 for each file.
+Files already listed in a previous run are skipped via their URL as the record ID.
 """
 from __future__ import annotations
 
@@ -18,6 +19,9 @@ from .base import Connector
 class FileConnector(Connector):
     name = "files"
 
+    def id_of(self, row: dict[str, Any]) -> str | None:
+        return row.get("url")
+
     def fetch(self) -> Iterator[dict[str, Any]]:
         out_root = Path(self.config["_out_dir"]) / "files" / self.config["id"]
         out_root.mkdir(parents=True, exist_ok=True)
@@ -29,6 +33,7 @@ class FileConnector(Connector):
             url = item["url"]
             resp = self.client.get(url)
             if resp is None:
+                self.incomplete = True
                 continue
             if len(resp.content) > max_bytes:
                 print(f"[skip] {url}: larger than max_bytes")

@@ -19,6 +19,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore scraper state (cursors and seen IDs)
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: scraper-state-${{ github.run_id }}
+          restore-keys: |
+            scraper-state-
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
@@ -27,6 +35,13 @@ jobs:
           SCRAPER_CONTACT: ${{ secrets.SCRAPER_CONTACT }}
           SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
         run: python -m scraper.run --config sources.json --out output
+
+      - name: Save scraper state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: scraper-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Install rclone
         run: |
