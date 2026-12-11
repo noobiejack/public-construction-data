@@ -36,12 +36,6 @@ jobs:
           SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
         run: python -m scraper.run --config sources.json --out output
 
-      - name: Save scraper state
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: state
-          key: scraper-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Install rclone
         run: |
@@ -56,6 +50,13 @@ jobs:
 
       - name: Upload results to Google Drive
         run: rclone copy output gdrive:public-construction-data --transfers 4 --log-level INFO
+
+      - name: Save scraper state (only after a successful upload)
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: scraper-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Remove local rclone config
         if: always()
