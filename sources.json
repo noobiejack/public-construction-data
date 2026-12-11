@@ -1,0 +1,53 @@
+{
+  "min_delay_seconds": 2,
+  "sources": [
+    {
+      "id": "chicago_building_permits",
+      "type": "socrata",
+      "enabled": true,
+      "domain": "data.cityofchicago.org",
+      "dataset_id": "ydr8-5enu",
+      "source_url": "https://data.cityofchicago.org/Buildings/Building-Permits/ydr8-5enu",
+      "license": "City of Chicago open data terms - verify current terms",
+      "max_rows": 5000
+    },
+    {
+      "id": "nyc_dob_job_filings",
+      "type": "socrata",
+      "enabled": false,
+      "domain": "data.cityofnewyork.us",
+      "dataset_id": "ic3t-wcy2",
+      "source_url": "https://data.cityofnewyork.us/Housing-Development/DOB-Job-Application-Filings/ic3t-wcy2",
+      "license": "NYC open data terms - verify current terms",
+      "max_rows": 5000
+    },
+    {
+      "id": "uk_find_tender",
+      "type": "ocds",
+      "enabled": false,
+      "_note": "Disabled: the site's access rules block this client. Re-enable only after a permitted route is confirmed (e.g. a working data.gov.uk file URL).",
+      "base_url": "https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages",
+      "days_back": 7,
+      "max_rows": 1000,
+      "source_url": "https://www.find-tender.service.gov.uk/Developer/Documentation",
+      "license": "Open Government Licence v3.0"
+    },
+    {
+      "id": "us_sam_opportunities",
+      "type": "sam_gov",
+      "enabled": true,
+      "days_back": 7,
+      "max_rows": 1000,
+      "source_url": "https://open.gsa.gov/api/get-opportunities-public-api/",
+      "license": "US federal public information - verify SAM.gov terms of use"
+    },
+    {
+      "id": "open_bim_samples",
+      "type": "files",
+      "enabled": false,
+      "max_bytes": 52428800,
+      "files": [],
+      "_note": "Add exact file URLs here only after checking each repo's license file. Candidate sources: buildingSMART Sample-Test-Files (CC-BY-4.0 per OSArch directory), TUM GNI-BIM-Dataset (CC-BY-4.0 per search results). Verify both before enabling."
+    }
+  ]
+}
