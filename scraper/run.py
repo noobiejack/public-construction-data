@@ -31,6 +31,7 @@ def main() -> int:
     client = PoliteClient(min_delay=float(sources.get("min_delay_seconds", 2)))
     state = load_state(STATE_FILE)
     run_start = datetime.now(timezone.utc)
+    run_stamp = f"{run_start:%Y%m%dT%H%M%SZ}"
 
     total = 0
     for src in sources["sources"]:
@@ -44,10 +45,10 @@ def main() -> int:
 
         prior = state.get(sid, {})
         seen: dict[str, str] = dict(prior.get("seen", {}))
-        cfg = {**src, "_out_dir": str(out_dir), "_since": prior.get("since")}
+        cfg = {**src, "_out_dir": str(out_dir), "_since": prior.get("since"), "_run_stamp": run_stamp}
         connector = connector_cls(cfg, client)
 
-        out_file = out_dir / f"{sid}_{run_start:%Y%m%dT%H%M%SZ}.jsonl"
+        out_file = out_dir / f"{sid}_{run_stamp}.jsonl"
         count = skipped = 0
         with out_file.open("w", encoding="utf-8") as fh:
             for raw in connector.fetch():

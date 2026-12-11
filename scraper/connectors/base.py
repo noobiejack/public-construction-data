@@ -4,6 +4,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from ..http_client import PoliteClient
@@ -35,6 +36,16 @@ class Connector(ABC):
     def id_of(self, row: dict[str, Any]) -> str | None:
         """Stable record ID used for dedupe across runs. None disables dedupe for this connector."""
         return None
+
+    def save_raw(self, content: bytes, name: str) -> None:
+        """Save a source response byte-for-byte as received, under output/raw/<source id>/.
+
+        Nothing is re-encoded or reformatted here, so the file is the original response.
+        """
+        stamp = self.config.get("_run_stamp", "unstamped")
+        folder = Path(self.config["_out_dir"]) / "raw" / self.config["id"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{stamp}_{name}").write_bytes(content)
 
     def normalize(self, row: dict[str, Any]) -> dict[str, Any]:
         """Wrap a raw row with provenance metadata."""

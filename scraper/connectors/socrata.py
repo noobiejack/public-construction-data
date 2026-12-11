@@ -46,6 +46,7 @@ class SocrataConnector(Connector):
             if resp is None:
                 self.incomplete = True
                 return
+            self.save_raw(resp.content, f"offset{offset:08d}.json")
             rows = resp.json()
             if not rows:
                 return
